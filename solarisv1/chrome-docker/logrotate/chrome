@@ -1,0 +1,17 @@
+/var/log/xvfb.log
+/var/log/fluxbox.log
+/var/log/x11vnc.log
+/var/log/novnc.log
+/var/log/chrome/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0664 root root
+    sharedscripts
+    postrotate
+        /usr/bin/supervisorctl signal HUP all >/dev/null 2>&1 || true
+    endscript
+}

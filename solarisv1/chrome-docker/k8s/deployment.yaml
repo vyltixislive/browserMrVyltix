@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chrome-vnc
+  labels:
+    app: chrome-vnc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chrome-vnc
+  template:
+    metadata:
+      labels:
+        app: chrome-vnc
+    spec:
+      containers:
+      - name: chrome-vnc
+        image: yourusername/chrome-vnc:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 7900
+        resources:
+          limits:
+            memory: "2Gi"
+            cpu: "1"
+          requests:
+            memory: "1Gi"
+            cpu: "0.5"
+        volumeMounts:
+        - name: dshm
+          mountPath: /dev/shm
+      volumes:
+      - name: dshm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chrome-vnc-service
+spec:
+  selector:
+    app: chrome-vnc
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 7900
+  type: LoadBalancer
